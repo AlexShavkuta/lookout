@@ -27,9 +27,21 @@ ask()  { local reply; read -q "reply?$1 [y/N] " && { print; return 0; } || { pri
 command -v swift >/dev/null || fail "Swift not found. Install the Command Line Tools: xcode-select --install"
 
 step "Building (the first build takes about a minute)"
-swift build -c release --product Lookout >/dev/null 2>build.log || { cat build.log; fail "Build failed."; }
-swift build -c release --product lookout-hook >/dev/null 2>>build.log || { cat build.log; fail "Build failed."; }
-rm -f build.log
+LOG="$(mktemp -t lookout-build).log"
+build() {
+  swift build -c release --product "$1" >>"$LOG" 2>&1 && return 0
+  print ""
+  # swift build prints compiler errors on stdout; show them, not just "failed".
+  grep -E "error|fatal|warning: unable" "$LOG" | grep -v "ld: warning" | head -20 || tail -30 "$LOG"
+  print ""
+  print "Full log: $LOG"
+  print "Swift: $(swift --version 2>&1 | head -1)"
+  print "Developer dir: $(xcode-select -p 2>/dev/null)"
+  fail "Build failed (see above). If it mentions the Xcode license, run: sudo xcodebuild -license"
+}
+build Lookout
+build lookout-hook
+rm -f "$LOG"
 BIN=$(swift build -c release --show-bin-path)
 
 APP="$HOME/Applications/Lookout.app"
