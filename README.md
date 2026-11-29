@@ -30,7 +30,7 @@
 Requires macOS 15 or later and the Swift toolchain (`xcode-select --install`).
 
 ```bash
-gh repo clone AlexShavkuta/lookout && cd lookout
+git clone https://github.com/AlexShavkuta/lookout.git && cd lookout
 ./install.sh
 ```
 
