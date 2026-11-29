@@ -10,7 +10,11 @@ enum HookInstaller {
         let path: URL
     }
 
-    static var home: URL { FileManager.default.homeDirectoryForCurrentUser }
+    /// LOOKOUT_CONFIG_HOME points the installer at a copy of the configs, for testing.
+    static var home: URL {
+        ProcessInfo.processInfo.environment["LOOKOUT_CONFIG_HOME"].map { URL(fileURLWithPath: $0) }
+            ?? FileManager.default.homeDirectoryForCurrentUser
+    }
     static var targets: [Target] {
         [
             Target(name: "Claude Code", path: home.appendingPathComponent(".claude/settings.json")),
